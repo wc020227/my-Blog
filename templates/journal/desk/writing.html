@@ -1,0 +1,38 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}AI 智能体 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading">
+  <div>
+    <p class="overline">个人工作台 · 网页端智能体</p>
+    <h1>AI 写作智能体</h1>
+  </div>
+  {% if ai_providers %}<button class="button button-neutral" type="button" data-agent-new>{% icon 'plus' 17 %} 新建对话</button>{% endif %}
+</div>
+<div class="agent-workspace">
+  {% if ai_providers %}
+  <aside class="agent-sidebar" aria-label="历史会话">
+    <div class="agent-sidebar-head">
+      <h2>记忆会话</h2>
+      <button class="icon-button" type="button" title="新建对话" aria-label="新建对话" data-agent-new>{% icon 'plus' 17 %}</button>
+    </div>
+    <ul class="agent-session-list" data-session-list>
+      {% for item in sessions %}
+      <li class="agent-session-item" data-session-item="{{ item.pk }}">
+        <a class="agent-session-link" href="{% url 'writing_room' %}?session={{ item.pk }}" data-session-id="{{ item.pk }}" data-session-url="{% url 'writing_session_detail' item.pk %}" {% if active_session and active_session.pk == item.pk %}aria-current="true"{% endif %}>
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.updated_at|date:'m.d H:i' }}</small>
+        </a>
+        <button class="icon-button agent-session-delete" type="button" title="删除会话" aria-label="删除会话 {{ item.title }}" data-session-delete data-delete-url="{% url 'writing_session_delete' item.pk %}">{% icon 'trash-2' 15 %}</button>
+      </li>
+      {% empty %}
+      <li class="agent-session-empty muted" data-session-empty>还没有保存的对话，发送第一条指令即可开始。</li>
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+  <div class="agent-main">
+    {% include 'journal/desk/writing_panel.html' with persistent=True %}
+  </div>
+</div>
+{% endblock %}

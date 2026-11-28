@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static journal_ui %}
+{% block main %}
+<div class="shell home-opening">
+  <section class="hero hero-ocean" aria-labelledby="hero-title" data-hero>
+    <div class="hero-aurora" aria-hidden="true">
+      <span class="hero-orb hero-orb-1"></span>
+      <span class="hero-orb hero-orb-2"></span>
+      <span class="hero-orb hero-orb-3"></span>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-label">学习 · 实践 · 音乐 · 杂谈</p>
+        <h1 id="hero-title">亦灿灿的小窝<span>。</span></h1>
+        <p class="hero-intro">记录写下的代码、折腾过的项目、<br class="hero-break">循环听的歌和随时开聊的灵感。</p>
+        <div class="hero-actions">
+          <a class="button button-hero" href="{% url 'articles' %}">浏览文章 {% icon 'arrow-right' 18 %}</a>
+          <a class="button button-hero-secondary" href="{% url 'music' %}">{% icon 'music' 17 %} 去听音乐</a>
+          <a class="button button-hero-secondary" href="{% url 'talks' %}">{% icon 'message-circle' 17 %} 逛逛杂谈</a>
+        </div>
+        {% if site_stats.articles or site_stats.projects or site_stats.tracks or site_stats.talks %}
+        <p class="hero-stats" aria-label="站点概览">
+          <span>{{ site_stats.articles }} 篇文章</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>{{ site_stats.projects }} 个项目</span>
+          {% if site_stats.tracks %}<span class="meta-dot" aria-hidden="true"></span><span>{{ site_stats.tracks }} 首曲目</span>{% endif %}
+          {% if site_stats.talks %}<span class="meta-dot" aria-hidden="true"></span><span>{{ site_stats.talks }} 条杂谈</span>{% endif %}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-whale-stage">
+      <div class="whale-girl-frame">
+        <img class="whale-girl-art" src="{% static 'whale-girl-hero.png' %}" alt="亦灿灿的小窝鲸鱼娘插画" width="1200" height="896" fetchpriority="high">
+      </div>
+      <div class="hero-float-chip chip-a" aria-hidden="true">{% icon 'book-open' 14 %} <span>笔记 &amp; 源码</span></div>
+      <div class="hero-float-chip chip-b" aria-hidden="true">{% icon 'disc-3' 14 %} <span>全网歌单</span></div>
+      <div class="hero-float-chip chip-c" aria-hidden="true">{% icon 'github' 14 %} <span>GitHub 互动</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="shell home-grid" id="latest">
+  <section aria-labelledby="latest-title">
+    <div class="section-heading">
+      <h2 id="latest-title">最近更新</h2>
+      <a class="text-link" href="{% url 'articles' %}">所有文章 {% icon 'arrow-right' 16 %}</a>
+    </div>
+    {% include 'journal/article_filters.html' %}
+    <div class="article-list">
+      {% for entry in articles %}{% include 'journal/article_row.html' %}{% empty %}
+        <div class="empty">{% icon 'book-open' 25 %}<p>这里还没有公开文章。</p>{% if request.user.is_superuser %}<a class="text-link" href="{% url 'new_entry' 'articles' %}">写一篇文章 {% icon 'arrow-right' 15 %}</a>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  <aside class="home-aside" aria-label="站点信息">
+    <section class="author-panel" data-reveal>
+      <div class="author-icon author-avatar-wrap"><img src="{% static 'owner-avatar.jpg' %}" alt="" width="48" height="48"></div>
+      <h2>{{ profile.display_name }}</h2>
+      {% if profile.headline %}<p>{{ profile.headline }}</p>{% endif %}
+      <a class="text-link" href="{% url 'about' %}">认识作者 {% icon 'arrow-up-right' 16 %}</a>
+    </section>
+    <div class="browse-links">
+      <a href="{% url 'articles' %}?kind=note"><span class="topic-icon topic-green">{% icon 'book-open' 17 %}</span><span>学习笔记</span>{% icon 'chevron-right' 16 %}</a>
+      <a href="{% url 'music' %}"><span class="topic-icon topic-blue">{% icon 'music' 17 %}</span><span>音乐歌单</span>{% icon 'chevron-right' 16 %}</a>
+      <a href="{% url 'talks' %}"><span class="topic-icon topic-rose">{% icon 'message-circle' 17 %}</span><span>社区杂谈</span>{% icon 'chevron-right' 16 %}</a>
+      <a href="{% url 'projects' %}"><span class="topic-icon topic-gold">{% icon 'layers' 17 %}</span><span>个人项目</span>{% icon 'chevron-right' 16 %}</a>
+      <a href="{% url 'achievements' %}"><span class="topic-icon topic-blue">{% icon 'award' 17 %}</span><span>证书与比赛</span>{% icon 'chevron-right' 16 %}</a>
+    </div>
+    {% if popular_tags %}
+    <section class="aside-tags" aria-label="热门标签" data-reveal>
+      <div class="aside-tags-head">
+        <h3>热门标签</h3>
+        <a class="text-link" href="{% url 'tags' %}">全部 {% icon 'arrow-right' 14 %}</a>
+      </div>
+      <div class="aside-tag-cloud">
+        {% for tag in popular_tags %}<a href="{{ tag.get_absolute_url }}">{{ tag.name }}<span>{{ tag.total }}</span></a>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+
+{% if projects %}
+<section class="project-band" data-reveal>
+  <div class="shell">
+    <div class="section-heading"><h2>项目实践</h2><a class="text-link" href="{% url 'projects' %}">所有项目 {% icon 'arrow-right' 16 %}</a></div>
+    <div class="project-grid">{% for entry in projects %}{% include 'journal/project_card.html' %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

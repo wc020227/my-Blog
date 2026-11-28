@@ -1,0 +1,84 @@
+{% load journal_ui %}
+<section class="writing-panel" data-writing-panel data-session-id="{% if persistent and active_session %}{{ active_session.pk }}{% endif %}" data-persist="{% if persistent %}1{% else %}0{% endif %}">
+  {% if ai_providers %}
+  {% if persistent %}
+  <div class="agent-starters" data-agent-starters {% if session_messages %}hidden{% endif %}>
+    <p class="agent-starters-title">{% icon 'sparkles' 15 %} 可以直接让智能体查阅站内资料并自动写入文章草稿：</p>
+    <div class="agent-starter-grid">
+      <button type="button" class="starter-chip" data-starter-prompt="帮我写一篇《Python 装饰器入门与常见用法》学习笔记，包含代码示例、常见坑和总结，并添加到文章草稿。">写一篇 Python 装饰器学习笔记并存入草稿</button>
+      <button type="button" class="starter-chip" data-starter-prompt="先查阅我的个人项目列表，选一个项目帮我写一篇技术复盘笔记草稿（未写明的细节标为待核实）。">查阅我的项目，生成项目复盘草稿</button>
+      <button type="button" class="starter-chip" data-starter-prompt="列出我目前的文章和草稿列表，分析已有主题，给出 3 个值得补充的新文章选题。">查阅现有文章，整理下一步选题建议</button>
+      <button type="button" class="starter-chip" data-starter-prompt="查阅我的证书与比赛记录，写一篇阶段性复盘随笔并保存到文章草稿。">查阅证书与比赛，生成阶段总结随笔</button>
+    </div>
+  </div>
+  {% endif %}
+  <div class="writing-log" role="log" aria-label="写作对话" aria-live="polite" data-writing-log>
+    {% if persistent and session_messages %}
+      {% for msg in session_messages %}
+      <div class="writing-message writing-{{ msg.role }}">
+        <strong>{% if msg.role == 'user' %}你{% else %}博客智能体{% endif %}</strong>
+        <div data-message-body>{{ msg.content }}</div>
+        {% if msg.role == 'assistant' %}
+          {% if msg.actions %}
+          <div class="agent-actions-box">
+            <div class="agent-trace-list">
+              {% for act in msg.actions %}{% if act.type == 'read' %}<span class="agent-trace-pill">{{ act.label }}{% if act.detail %} · {{ act.detail }}{% endif %}</span>{% endif %}{% endfor %}
+            </div>
+            {% for act in msg.actions %}{% if act.type == 'write' %}
+            <div class="agent-action-card">
+              <div class="agent-action-head"><span class="status status-public">{{ act.label }}</span>{% if act.status %}<span class="status">{{ act.status }}</span>{% endif %}</div>
+              <strong class="agent-action-title">{{ act.title }}</strong>
+              {% if act.tags %}<ul class="tag-list">{% for tag in act.tags %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+              <div class="agent-action-links">
+                {% if act.edit_url %}<a class="button button-primary" href="{{ act.edit_url }}">去编辑并发布 {% icon 'arrow-right' 14 %}</a>{% endif %}
+                {% if act.preview_url %}<a class="button button-neutral" href="{{ act.preview_url }}" target="_blank" rel="noopener">{% icon 'eye' 14 %} 预览</a>{% endif %}
+              </div>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+          {% endif %}
+          <div class="writing-actions">
+            <button class="button button-neutral" type="button" data-writing-copy>{% icon 'copy' 15 %} 复制</button>
+            <button class="button button-neutral" type="button" data-writing-save>另存为新草稿</button>
+          </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+  <form class="stack-form writing-form" method="post" enctype="multipart/form-data" action="{% url 'writing_reply' %}" data-writing-form>
+    {% csrf_token %}
+    <div class="writing-controls">
+      <label>模型<select name="provider">{% for value, label in ai_providers %}<option value="{{ value }}" {% if active_session and active_session.provider == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>任务<select name="action">
+        <option value="assist">智能对话（自动调用工具）</option>
+        <option value="article">写文并入库草稿</option>
+        <option value="outline">列提纲</option>
+        <option value="section">写指定小节</option>
+        <option value="polish">润色改写</option>
+        <option value="review">核对素材</option>
+      </select></label>
+      <button class="button button-neutral" type="button" data-writing-reset>{% icon 'rotate-ccw' 15 %} {% if persistent %}清空重开{% else %}新对话{% endif %}</button>
+    </div>
+    <details class="writing-sources" {% if embedded %}open{% endif %}>
+      <summary>{% icon 'paperclip' 17 %} 附上参考素材</summary>
+      <div class="writing-sources-fields">
+        <label>粘贴文字<textarea name="materials" rows="3" maxlength="12000" placeholder="例如比赛复盘、项目过程或阅读笔记"></textarea></label>
+        <label>选择文件<input type="file" name="files" accept=".txt,.md,.pdf" multiple><small class="field-help">最多 3 个，每个最大 3 MiB。读取 UTF-8 文本、Markdown 或含文字的 PDF。</small></label>
+        {% if embedded %}<label class="check-field"><input type="checkbox" data-include-editor> 本轮附上正文选区或正文开头（最多 6000 字符）</label>{% endif %}
+        <p class="field-help">模型会接收你选中的素材。发送前请去掉证件号码和 API Key。</p>
+      </div>
+    </details>
+    <label class="field">发送指令给智能体<textarea name="prompt" rows="2" maxlength="2000" placeholder="例如：帮我写一篇 Django ORM 入门学习笔记，整理成清晰的 Markdown 并存入文章草稿" required></textarea></label>
+    <div class="writing-submit">
+      <div><span class="writing-status" role="status" data-writing-status></span><small class="writing-hint">Ctrl+Enter 发送 · 智能体创建的文章一律先存为草稿，需人工审核公开</small></div>
+      <button class="button button-primary" type="submit">{% icon 'send' 17 %} 发送</button>
+    </div>
+  </form>
+  <form method="post" action="{% url 'writing_draft' %}" data-writing-draft hidden>{% csrf_token %}<input type="hidden" name="body"><input type="hidden" name="title"></form>
+  <template data-writing-actions><div class="writing-actions"><button class="button button-neutral" type="button" data-writing-copy>{% icon 'copy' 15 %} 复制</button>{% if embedded %}<button type="button" class="button button-neutral" data-writing-insert>追加到正文</button>{% else %}<button type="button" class="button button-neutral" data-writing-save>另存为新草稿</button>{% endif %}</div></template>
+  <noscript><p class="form-errors">请开启 JavaScript 后使用写作对话。</p></noscript>
+  {% else %}
+  <div class="empty writing-empty">{% icon 'sparkles' 27 %}<h2>连接写作模型</h2><p>在服务器或启动网站的终端设置 DeepSeek 或 OpenAI 的 API Key，再重启网站。</p></div>
+  {% endif %}
+</section>

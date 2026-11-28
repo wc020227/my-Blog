@@ -1,0 +1,7 @@
+{% with route=request.resolver_match.url_name %}
+<nav class="browse-nav" aria-label="文章浏览方式">
+  <a href="{% url 'articles' %}" {% if route == 'articles' %}aria-current="page"{% endif %}>文章列表</a>
+  <a href="{% url 'archive' %}" {% if route == 'archive' or route == 'archive_month' %}aria-current="page"{% endif %}>年月归档</a>
+  <a href="{% url 'tags' %}" {% if route == 'tags' or route == 'tag_articles' %}aria-current="page"{% endif %}>标签专题</a>
+</nav>
+{% endwith %}

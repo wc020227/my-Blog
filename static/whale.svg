@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" fill="none">
+  <defs>
+    <radialGradient id="oceanGlow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#4d6bfe" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4d6bfe" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="whaleBody" x1="70" y1="90" x2="310" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4d6bfe"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="whaleBelly" x1="115" y1="185" x2="255" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="whaleFin" x1="255" y1="140" x2="360" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b5bff"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="spoutGrad" x1="175" y1="30" x2="215" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="200" cy="180" rx="165" ry="118" fill="url(#oceanGlow)"/>
+
+  <!-- 软萌喷水柱与小水珠 -->
+  <path d="M188 94 C188 66 168 48 148 52 C164 60 174 74 176 94 Z" fill="url(#spoutGrad)"/>
+  <path d="M196 94 C198 62 222 44 242 52 C224 58 212 73 208 94 Z" fill="url(#spoutGrad)"/>
+  <circle cx="136" cy="46" r="6" fill="#7dd3fc" fill-opacity="0.85"/>
+  <circle cx="254" cy="46" r="5" fill="#38bdf8" fill-opacity="0.8"/>
+  <circle cx="195" cy="34" r="4.5" fill="#bae6fd" fill-opacity="0.9"/>
+
+  <!-- 尾鳍 -->
+  <path d="M276 176 C312 162 332 132 350 116 C358 128 352 156 322 178 C354 188 366 212 354 226 C334 218 310 198 274 192 Z" fill="url(#whaleFin)"/>
+
+  <!-- 胖乎乎主身体 -->
+  <path d="M62 178 C62 118 120 84 192 88 C258 92 298 134 294 186 C290 232 238 256 172 254 C106 252 62 226 62 178 Z" fill="url(#whaleBody)"/>
+
+  <!-- 顶部高光 -->
+  <path d="M96 132 C128 104 186 98 232 112" stroke="#93c5fd" stroke-width="7" stroke-linecap="round" stroke-opacity="0.45"/>
+
+  <!-- 浅色圆肚子与纹路 -->
+  <path d="M72 198 C98 192 168 188 236 208 C216 244 164 256 116 246 C86 240 74 218 72 198 Z" fill="url(#whaleBelly)"/>
+  <path d="M104 220 C134 225 166 226 198 222" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M116 234 C144 238 172 238 198 235" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-opacity="0.55"/>
+
+  <!-- 小胸鳍 -->
+  <path d="M196 196 C214 216 234 232 248 224 C256 216 242 192 216 184 Z" fill="#1d4ed8"/>
+
+  <!-- 眼睛与腮红、微笑 -->
+  <circle cx="116" cy="162" r="10.5" fill="#0f172a"/>
+  <circle cx="112.5" cy="158.5" r="3.6" fill="#ffffff"/>
+  <circle cx="119" cy="166" r="1.6" fill="#ffffff" fill-opacity="0.7"/>
+  <ellipse cx="136" cy="176" rx="10" ry="5.5" fill="#f472b6" fill-opacity="0.45"/>
+  <path d="M78 194 C94 202 112 201 124 193" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.75"/>
+
+  <!-- 漂浮装饰气泡 -->
+  <circle cx="54" cy="138" r="7" fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-width="1.5"/>
+  <circle cx="332" cy="100" r="8.5" fill="#4d6bfe" fill-opacity="0.22" stroke="#93c5fd" stroke-width="1.5"/>
+  <circle cx="318" cy="244" r="5.5" fill="#38bdf8" fill-opacity="0.32"/>
+</svg>

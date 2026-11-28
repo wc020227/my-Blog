@@ -1,0 +1,52 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}杂谈管理 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading">
+  <div><p class="overline">个人工作台</p><h1>杂谈管理</h1></div>
+  <a class="button button-neutral" href="{% url 'talks' %}" target="_blank" rel="noopener">查看杂谈广场 {% icon 'external-link' 15 %}</a>
+</div>
+
+<form class="search-form desk-filters" method="get">
+  <label class="sr-only" for="talk-q">搜索杂谈</label>
+  <input id="talk-q" type="search" name="q" placeholder="搜索标题、正文或 GitHub 用户名" value="{{ query }}" maxlength="120">
+  <label class="sr-only" for="talk-state">状态筛选</label>
+  <select name="state" id="talk-state">
+    <option value="">全部状态</option>
+    <option value="visible" {% if state == 'visible' %}selected{% endif %}>公开显示</option>
+    <option value="hidden" {% if state == 'hidden' %}selected{% endif %}>已隐藏</option>
+    <option value="pinned" {% if state == 'pinned' %}selected{% endif %}>已置顶</option>
+  </select>
+  <button type="submit" class="button button-neutral">{% icon 'search' 16 %} 搜索</button>
+</form>
+
+<div class="desk-mod-list">
+  {% for post in page_obj %}
+  <article class="desk-mod-row">
+    <div class="desk-mod-main">
+      <div class="article-meta">
+        <span class="kind-label">{{ post.get_topic_display }}</span>
+        <span class="meta-dot"></span>
+        <strong>{% if post.author.social_account %}@{{ post.author.social_account.github_login }}{% else %}{{ post.author.username }}{% endif %}</strong>
+        <span class="meta-dot"></span>
+        <time>{{ post.created_at|date:'Y.m.d H:i' }}</time>
+        <span class="meta-dot"></span>
+        <span>{{ post.like_count }} 赞 · {{ post.reply_count }} 回复</span>
+        {% if post.is_pinned %}<span class="pin-badge">置顶</span>{% endif %}
+        <span class="status {% if post.is_hidden %}status-private{% else %}status-public{% endif %}">{% if post.is_hidden %}已隐藏{% else %}公开{% endif %}</span>
+      </div>
+      {% if post.title %}<h3>{{ post.title }}</h3>{% endif %}
+      <p class="muted">{{ post.body|truncatechars:180 }}</p>
+    </div>
+    <div class="desk-mod-actions">
+      <form method="post">{% csrf_token %}<input type="hidden" name="post_id" value="{{ post.pk }}"><input type="hidden" name="action" value="pin"><button type="submit" class="button button-neutral">{% if post.is_pinned %}取消置顶{% else %}置顶{% endif %}</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="post_id" value="{{ post.pk }}"><input type="hidden" name="action" value="hide"><button type="submit" class="button button-neutral">{% if post.is_hidden %}恢复公开{% else %}隐藏{% endif %}</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="post_id" value="{{ post.pk }}"><input type="hidden" name="action" value="delete"><button type="submit" class="button button-danger-outline">删除</button></form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty">{% icon 'message-circle' 24 %}<p>暂无匹配的杂谈记录。</p></div>
+  {% endfor %}
+</div>
+{% include 'journal/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,7 @@
+Django==5.2.19
+markdown-it-py==4.0.0
+whitenoise==6.12.0
+gunicorn==27.0.1 ; sys_platform != "win32"
+openai-agents==0.26.0
+pypdf==7.1.1
+Pillow==13.0.0

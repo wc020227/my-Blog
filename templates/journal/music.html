@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static journal_ui %}
+{% block title %}音乐歌单 · 亦灿灿的小窝{% endblock %}
+{% block extra_scripts %}<script src="{% static 'music.js' %}" defer></script>{% endblock %}
+{% block main %}
+<div class="shell page-layout music-studio"
+     data-music-studio
+     data-search-url="{% url 'music_search_api' %}"
+     data-resolve-url="{% url 'music_resolve_api' %}"
+     data-save-url="{% url 'desk_save_online_track' %}"
+     data-default-cover="{% static 'whale-girl-avatar.png' %}"
+     data-is-owner="{% if is_owner %}1{% else %}0{% endif %}">
+  {% csrf_token %}
+  <header class="page-heading music-heading">
+    <div>
+      <p class="overline">{% icon 'radio' 17 %} 音乐空间</p>
+      <h1>全网搜歌与歌单播放器</h1>
+      <p>支持多平台聚合搜索免费畅听全网歌曲、同步滚动歌词与站主精选歌单。</p>
+    </div>
+    {% if is_owner %}<a class="button button-neutral" href="{% url 'desk_entries' 'music' %}">{% icon 'panels-top-left' 16 %} 管理歌单</a>{% endif %}
+  </header>
+
+  <div class="music-search-shell">
+    <form class="search-form music-search-form" data-music-search-form>
+      <label class="sr-only" for="music-search-input">搜索全网歌曲、歌手或专辑</label>
+      <input id="music-search-input" type="search" name="q" maxlength="100" placeholder="搜你想听的歌名、歌手或专辑，例如：晴天、稻香、夜曲…">
+      <button class="button button-hero" type="submit">{% icon 'search' 17 %} 全网搜索</button>
+      <button class="button button-neutral" type="button" data-music-reset hidden>返回精选歌单</button>
+    </form>
+
+    <div class="music-search-tools">
+      <div class="music-source-bar" role="group" aria-label="音源切换">
+        <span class="muted">音源：</span>
+        <button type="button" class="filter-pill" data-source-filter="auto" aria-current="true">全网聚合</button>
+        <button type="button" class="filter-pill" data-source-filter="netease">网易云</button>
+        <button type="button" class="filter-pill" data-source-filter="kuwo">酷我</button>
+        <button type="button" class="filter-pill" data-source-filter="joox">JOOX</button>
+        <button type="button" class="filter-pill" data-source-filter="itunes">iTunes</button>
+      </div>
+      <div class="music-hot-chips" aria-label="热门搜索推荐">
+        <span class="muted">试试搜：</span>
+        <button type="button" class="hot-chip" data-hot-query="周杰伦">周杰伦</button>
+        <button type="button" class="hot-chip" data-hot-query="林俊杰">林俊杰</button>
+        <button type="button" class="hot-chip" data-hot-query="陈奕迅">陈奕迅</button>
+        <button type="button" class="hot-chip" data-hot-query="纯音乐">纯音乐</button>
+        <button type="button" class="hot-chip" data-hot-query="Anime">Anime</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters music-playlists" data-playlist-tabs>
+    <button type="button" class="filter-pill" data-playlist-filter="" aria-current="true">全部精选</button>
+    {% for name in playlists %}
+    <button type="button" class="filter-pill" data-playlist-filter="{{ name }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="music-layout">
+    <section class="music-player-card" aria-label="正在播放">
+      <div class="music-ambient-bg" aria-hidden="true">
+        <img src="{% static 'whale-girl-avatar.png' %}" alt="" data-player-ambient>
+      </div>
+      <div class="music-player-inner">
+        <div class="music-cover-wrap">
+          <div class="music-disc" data-music-disc>
+            <img src="{% static 'whale-girl-avatar.png' %}" alt="" data-player-cover>
+            <span class="disc-center" aria-hidden="true"></span>
+          </div>
+          <div class="music-eq" data-music-eq aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="music-now-meta">
+          <span class="status status-public" data-player-source>站主精选</span>
+          <h2 data-player-title>选择或搜索一首歌曲</h2>
+          <p class="muted" data-player-artist>支持全网搜索免费收听与动态歌词</p>
+          <p class="music-note" data-player-note></p>
+        </div>
+
+        <div class="music-progress-wrap">
+          <span data-time-current>0:00</span>
+          <input type="range" min="0" max="100" value="0" step="0.5" aria-label="播放进度" data-player-seek>
+          <span data-time-total>0:00</span>
+        </div>
+
+        <div class="music-controls">
+          <button type="button" class="icon-button" title="切换循环/随机" aria-label="切换播放模式" data-player-mode>{% icon 'repeat' 18 %}</button>
+          <button type="button" class="icon-button" title="上一首" aria-label="上一首" data-player-prev>{% icon 'skip-back' 20 %}</button>
+          <button type="button" class="button button-primary music-play-btn" aria-label="播放或暂停" data-player-toggle>
+            <span class="icon-play">{% icon 'play' 19 %}</span>
+            <span class="icon-pause" hidden>{% icon 'pause' 19 %}</span>
+          </button>
+          <button type="button" class="icon-button" title="下一首" aria-label="下一首" data-player-next>{% icon 'skip-forward' 20 %}</button>
+          <div class="music-volume">
+            {% icon 'volume-2' 16 %}
+            <input type="range" min="0" max="1" step="0.05" value="0.85" aria-label="音量" data-player-volume>
+          </div>
+        </div>
+
+        <p class="music-player-status muted" role="status" data-player-status></p>
+
+        <div class="music-lyrics-box" aria-label="滚动歌词" data-player-lyrics>
+          <p class="lyric-empty">播放歌曲后将在此同步显示滚动歌词</p>
+        </div>
+      </div>
+      <audio preload="metadata" data-audio-element></audio>
+    </section>
+
+    <section class="music-queue-card" aria-label="播放列表">
+      <div class="music-queue-head">
+        <h2 data-queue-heading>精选歌单</h2>
+        <span class="muted" data-queue-count>{{ tracks|length }} 首</span>
+      </div>
+      <div class="music-queue" data-music-queue></div>
+    </section>
+  </div>
+  {{ tracks_payload|json_script:"music-data" }}
+</div>
+{% endblock %}

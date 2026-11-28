@@ -1,0 +1,61 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}评论审核 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading">
+  <div><p class="overline">个人工作台</p><h1>评论审核</h1></div>
+</div>
+
+<nav class="browse-nav" aria-label="评论类型">
+  <a href="?tab=articles" {% if tab == 'articles' %}aria-current="page"{% endif %}>文章评论</a>
+  <a href="?tab=talks" {% if tab == 'talks' %}aria-current="page"{% endif %}>杂谈回复</a>
+</nav>
+
+<form class="search-form desk-filters" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <label class="sr-only" for="comment-q">搜索评论</label>
+  <input id="comment-q" type="search" name="q" placeholder="搜索评论内容或所属文章/杂谈" value="{{ query }}" maxlength="120">
+  <button type="submit" class="button button-neutral">{% icon 'search' 16 %} 搜索</button>
+</form>
+
+<div class="desk-mod-list">
+  {% for item in page_obj %}
+  <article class="desk-mod-row">
+    <div class="desk-mod-main">
+      <div class="article-meta">
+        <strong>{% if item.author.social_account %}@{{ item.author.social_account.github_login }}{% elif item.author.is_superuser %}站主{% else %}{{ item.author.username }}{% endif %}</strong>
+        <span class="meta-dot"></span>
+        <time>{{ item.created_at|date:'Y.m.d H:i' }}</time>
+        <span class="meta-dot"></span>
+        {% if tab == 'talks' %}
+        <a class="text-link" href="{% url 'talks' %}#talk-{{ item.post_id }}" target="_blank" rel="noopener">查看所属杂谈</a>
+        {% else %}
+        <a class="text-link" href="{{ item.article.get_absolute_url }}#comment-{{ item.pk }}" target="_blank" rel="noopener">《{{ item.article.title }}》</a>
+        {% endif %}
+        <span class="status {% if item.is_hidden %}status-private{% else %}status-public{% endif %}">{% if item.is_hidden %}已隐藏{% else %}公开{% endif %}</span>
+      </div>
+      <p>{{ item.body }}</p>
+    </div>
+    <div class="desk-mod-actions">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{% if tab == 'talks' %}talk_reply{% else %}article_comment{% endif %}">
+        <input type="hidden" name="item_id" value="{{ item.pk }}">
+        <input type="hidden" name="action" value="hide">
+        <button type="submit" class="button button-neutral">{% if item.is_hidden %}恢复公开{% else %}隐藏{% endif %}</button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{% if tab == 'talks' %}talk_reply{% else %}article_comment{% endif %}">
+        <input type="hidden" name="item_id" value="{{ item.pk }}">
+        <input type="hidden" name="action" value="delete">
+        <button type="submit" class="button button-danger-outline">删除</button>
+      </form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty">{% icon 'shield' 24 %}<p>暂无匹配的评论记录。</p></div>
+  {% endfor %}
+</div>
+{% include 'journal/pagination.html' %}
+{% endblock %}

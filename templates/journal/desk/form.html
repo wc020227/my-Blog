@@ -1,0 +1,39 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}{{ heading }} · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading"><div><a class="text-link back-link" href="{{ back_url }}">{% icon 'arrow-left' 16 %} 返回</a><h1>{{ heading }}</h1></div>
+{% if preview_url or section == 'articles' %}<div class="desk-heading-actions">
+  {% if section == 'articles' %}<a class="button button-neutral" href="{% url 'writing_room' %}" data-writing-open>{% icon 'sparkles' 16 %} AI 写作</a>{% endif %}
+  {% if section == 'articles' and saved %}<a class="button button-neutral" href="{% url 'article_history' entry.pk %}">{% icon 'history' 16 %} 版本历史</a>{% endif %}
+  {% if preview_url %}
+  <a class="button button-neutral" href="{{ preview_url }}" target="_blank" rel="noopener">{% icon 'eye' 16 %} 预览已保存内容</a>
+  {% if public_url %}<a class="button button-neutral" href="{{ public_url }}" target="_blank" rel="noopener">查看公开页面 {% icon 'external-link' 16 %}</a>{% endif %}
+  {% endif %}
+</div>{% endif %}</div>
+<form class="stack-form editor-form" method="post" enctype="multipart/form-data" data-preview-url="{% url 'preview' %}">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.field.widget.input_type == 'checkbox' %}<div class="check-field">{{ field }}{{ field.label_tag }}{{ field.errors }}</div>
+    {% else %}<div class="field">
+      <div class="field-label">{{ field.label_tag }}{% if field.field.required %}<span aria-hidden="true">*</span>{% endif %}{% if 'data-markdown' in field.field.widget.attrs %}<button class="button button-neutral preview-toggle" type="button" data-preview hidden aria-expanded="false" aria-controls="markdown-preview">{% icon 'eye' 16 %} 预览 Markdown</button>{% endif %}</div>
+      {{ field }}
+      {% if 'data-markdown' in field.field.widget.attrs %}<div class="markdown-preview prose" id="markdown-preview" data-preview-result hidden></div>{% endif %}
+      {% if field.help_text %}<small class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+      {% if field.field.widget.input_type == 'file' and download_url %}<a class="text-link field-download" href="{{ download_url }}">{% icon 'download' 16 %} 下载当前文件</a>{% endif %}
+      {{ field.errors }}
+    </div>{% endif %}
+  {% endfor %}
+  <div class="editor-actions">
+    <button class="button button-primary" type="submit">{% icon 'check' 18 %} 保存</button><a class="button button-neutral" href="{{ back_url }}">取消</a>
+    {% if saved %}<a class="button button-danger-outline" href="{% url 'delete_entry' section entry.pk %}">{% icon 'trash-2' 17 %} 删除</a>{% endif %}
+  </div>
+</form>
+{% if section == 'articles' %}
+<dialog class="writing-dialog" aria-labelledby="writing-dialog-title" data-writing-dialog>
+  <div class="dialog-heading"><h2 id="writing-dialog-title">{% icon 'sparkles' 20 %} AI 写作</h2><button type="button" class="icon-button" aria-label="关闭写作窗口" data-writing-close>{% icon 'x' 20 %}</button></div>
+  {% include 'journal/desk/writing_panel.html' with embedded=True %}
+</dialog>
+{% endif %}
+{% endblock %}

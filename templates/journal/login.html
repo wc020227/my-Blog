@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}登录工作台 · 亦灿灿的小窝{% endblock %}
+{% block page_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block main %}
+<div class="shell login-layout">
+  <section class="login-panel" aria-labelledby="login-heading">
+    <div class="author-icon">{% icon 'lock-keyhole' 25 %}</div>
+    <h1 id="login-heading">登录工作台</h1>
+    {% if throttled %}<p role="alert" class="form-errors">登录请求过多，请在 10 分钟后重试。</p>{% else %}
+    <form class="stack-form" method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button button-primary" type="submit">登录 {% icon 'arrow-right' 17 %}</button>
+    </form>{% endif %}
+  </section>
+</div>
+{% endblock %}

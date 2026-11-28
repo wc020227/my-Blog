@@ -1,0 +1,8 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}文章版本 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading"><div><a class="text-link back-link" href="{% url 'edit_entry' 'articles' entry.pk %}">{% icon 'arrow-left' 16 %} 返回编辑</a><h1>文章版本</h1><p class="muted">{{ entry.title }}</p></div></div>
+<div class="management-list">{% for revision in page_obj %}<a href="{% url 'article_revision' entry.pk revision.pk %}"><span>{{ revision.title }}<small>{{ revision.created_at|date:'Y.m.d H:i:s' }}</small></span>{% icon 'chevron-right' 18 %}</a>{% empty %}<p class="empty">下一次保存文章时会开始记录版本。</p>{% endfor %}</div>
+{% include 'journal/pagination.html' %}
+{% endblock %}

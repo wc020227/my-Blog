@@ -1,0 +1,6 @@
+{% load journal_ui %}
+<form class="search-form" role="search" action="{% url 'search' %}" method="get">
+  <label class="sr-only" for="{{ search_id|default:'dialog-query' }}">搜索关键词</label>
+  <input type="search" id="{{ search_id|default:'dialog-query' }}" name="q" maxlength="120" placeholder="搜索文章、项目或标签" value="{{ query }}" required>
+  <button class="button button-primary" type="submit">{% icon 'search' 17 %} 搜索</button>
+</form>

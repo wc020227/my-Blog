@@ -1,0 +1,19 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}{{ section_config.label }} · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading"><div><p class="overline">个人工作台</p><h1>{{ section_config.label }}</h1></div><a class="button button-primary" href="{% url 'new_entry' section %}">{% icon 'plus' 18 %} 新建{{ section_config.singular }}</a></div>
+<form class="search-form desk-filters" method="get">
+  <label class="sr-only" for="desk-query">搜索{{ section_config.singular }}</label><input id="desk-query" type="search" name="q" placeholder="搜索{{ section_config.singular }}" value="{{ query }}" maxlength="120">
+  {% if choices %}<label class="sr-only" for="desk-state">筛选</label><select name="state" id="desk-state"><option value="">{% if section == 'achievements' %}全部类型{% else %}全部状态{% endif %}</option>{% for value, label in choices %}<option value="{{ value }}" {% if selected == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
+  <button type="submit" class="button button-neutral">{% icon 'search' 16 %} 搜索</button>
+</form>
+<div class="management-list">
+  {% for entry in page_obj %}<a href="{% url 'edit_entry' section entry.pk %}">
+    <span>{{ entry }}<small>{% if section == 'goals' %}{% firstof entry.next_action '暂无下一步行动' %}{% if entry.due_on %} · {{ entry.due_on|date:'Y.m.d' }}{% endif %}{% elif section == 'experience' %}{{ entry.started_on|date:'Y.m' }} – {{ entry.ended_on|date:'Y.m'|default:'至今' }}{% elif section == 'achievements' %}{{ entry.get_kind_display }} · {{ entry.organization }}{% elif section == 'music' %}{{ entry.playlist }} · {{ entry.updated_at|date:'Y.m.d' }}{% else %}{{ entry.updated_at|date:'Y.m.d H:i' }}{% endif %}</small></span>
+    {% if section == 'goals' %}<span class="status status-{{ entry.state }}">{{ entry.get_state_display }}</span>{% elif section == 'experience' or section == 'achievements' or section == 'music' %}<span class="status {% if entry.is_public %}status-public{% else %}status-private{% endif %}">{% if entry.is_public %}公开{% else %}仅自己{% endif %}</span>{% else %}{% include 'journal/desk/publication_status.html' %}{% endif %}
+    {% icon 'chevron-right' 18 %}
+  </a>{% empty %}<div class="empty">{% icon section_config.icon 24 %}<p>{% if query or selected %}没有找到匹配结果。{% else %}这里还没有{{ section_config.singular }}。{% endif %}</p></div>{% endfor %}
+</div>
+{% include 'journal/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}社区用户 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading">
+  <div><p class="overline">个人工作台</p><h1>GitHub 社区用户</h1></div>
+</div>
+
+<form class="search-form desk-filters" method="get">
+  <label class="sr-only" for="user-q">搜索用户</label>
+  <input id="user-q" type="search" name="q" placeholder="搜索 GitHub 用户名或昵称" value="{{ query }}" maxlength="120">
+  <button type="submit" class="button button-neutral">{% icon 'search' 16 %} 搜索</button>
+</form>
+
+<div class="desk-mod-list">
+  {% for account in page_obj %}
+  <article class="desk-mod-row">
+    <div class="desk-mod-main">
+      <div class="talk-author">
+        {% if account.avatar_url %}<img class="avatar" src="{{ account.avatar_url }}" alt="">{% else %}<span class="avatar avatar-fallback">{% icon 'github' 18 %}</span>{% endif %}
+        <div>
+          <div class="talk-author-name">
+            <strong>{{ account.label }}</strong>
+            <span class="muted">@{{ account.github_login }}</span>
+            {% if account.is_muted %}<span class="status status-private">已禁言</span>{% else %}<span class="status status-public">正常</span>{% endif %}
+          </div>
+          <div class="article-meta">
+            <span>加入时间：{{ account.created_at|date:'Y.m.d' }}</span>
+            <span class="meta-dot"></span>
+            <span>{{ account.post_count }} 条杂谈</span>
+            <span class="meta-dot"></span>
+            <span>{{ account.article_comment_count }} 条文章评论 · {{ account.talk_reply_count }} 条回复</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desk-mod-actions">
+      {% if account.profile_url %}<a class="button button-neutral" href="{{ account.profile_url }}" target="_blank" rel="noopener noreferrer">{% icon 'github' 15 %} 主页</a>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="account_id" value="{{ account.pk }}">
+        <input type="hidden" name="action" value="toggle_mute">
+        <button type="submit" class="button {% if account.is_muted %}button-primary{% else %}button-danger-outline{% endif %}">{% if account.is_muted %}解除禁言{% else %}禁言{% endif %}</button>
+      </form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty">{% icon 'users' 24 %}<p>还没有 GitHub 用户登录过社区。</p></div>
+  {% endfor %}
+</div>
+{% include 'journal/pagination.html' %}
+{% endblock %}

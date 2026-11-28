@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}页面未找到 · 亦灿灿的小窝{% endblock %}
+{% block main %}<div class="shell narrow page-layout"><div class="page-heading"><p class="overline">404</p><h1>页面未找到</h1><p>这篇内容可能已移动，或暂未公开。</p></div><div class="hero-actions"><a class="button button-primary" href="{% url 'home' %}">{% icon 'arrow-left' 16 %} 返回首页</a><a class="button button-neutral" href="{% url 'articles' %}">浏览文章</a><a class="button button-neutral" href="{% url 'search' %}" data-search-open>{% icon 'search' 16 %} 站内搜索</a></div></div>{% endblock %}

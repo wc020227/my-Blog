@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}搜索 · 亦灿灿的小窝{% endblock %}
+{% block page_meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <div class="page-heading"><h1>搜索</h1></div>
+  <section class="reading-list" aria-label="搜索结果">
+    {% include 'journal/search_form.html' with search_id='page-query' %}
+    {% if query %}
+      <h2 class="search-result-title">“{{ query }}” 的搜索结果</h2>
+      {% if article_results %}<h3>文章</h3>{% for entry in article_results %}{% include 'journal/article_row.html' %}{% endfor %}{% include 'journal/pagination.html' with page_obj=article_results %}{% endif %}
+      {% if project_results %}<h3 class="search-result-title">项目</h3><div class="project-grid search-projects">{% for entry in project_results %}{% include 'journal/project_card.html' %}{% endfor %}</div>{% endif %}
+      {% if not article_results and not project_results %}<div class="empty">{% icon 'search' 25 %}<p>没有找到匹配的公开内容。</p></div>{% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

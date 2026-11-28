@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}证书与比赛 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <header class="page-heading"><p class="overline">{% icon 'award' 17 %} 个人成果</p><h1>证书与比赛</h1><p>整理取得的证书、参与的比赛与承担的工作。</p></header>
+  <nav class="filters" aria-label="成果类型"><a href="{% url 'achievements' %}" {% if not kind %}aria-current="true"{% endif %}>全部</a>{% for value, label in kinds %}<a href="?kind={{ value }}" {% if kind == value %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <section class="achievement-grid" aria-label="成果列表">{% for item in page_obj %}{% include 'journal/achievement_card.html' %}{% empty %}<div class="empty"><p>暂无公开成果。</p></div>{% endfor %}</section>
+  {% include 'journal/pagination.html' %}
+</div>
+{% endblock %}

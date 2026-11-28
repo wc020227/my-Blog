@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}项目 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <div class="page-heading"><p class="overline">{% icon 'layers' 17 %} 项目集</p><h1>个人项目</h1><p>从想法到实现，记录每一次实践。</p></div>
+  <section class="project-grid" aria-label="项目列表">
+    {% for entry in page_obj %}{% include 'journal/project_card.html' %}{% empty %}<div class="empty">{% icon 'layers' 25 %}<p>这里还没有公开项目。</p></div>{% endfor %}
+  </section>
+  {% include 'journal/pagination.html' %}
+</div>
+{% endblock %}

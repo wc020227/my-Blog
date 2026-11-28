@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static journal_ui %}
+{% block title %}{{ entry.title }} · 亦灿灿的小窝{% endblock %}
+{% block description %}{% if not private_preview %}{{ entry.summary|default:entry.title }}{% endif %}{% endblock %}
+{% block page_meta %}
+  {% if private_preview %}<meta name="robots" content="noindex, nofollow">
+  {% else %}
+    {% absolute_url entry.get_absolute_url as canonical %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:type" content="{% if is_project %}website{% else %}article{% endif %}">
+    <meta property="og:title" content="{{ entry.title }}">
+    <meta property="og:description" content="{{ entry.summary|default:entry.title }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:site_name" content="亦灿灿的小窝">
+  {% endif %}
+{% endblock %}
+{% block before_main %}{% if not is_project and not private_preview %}<div class="reading-progress" data-reading-progress aria-hidden="true" hidden><span></span></div>{% endif %}{% endblock %}
+{% block main %}
+<article class="shell {% if is_project or private_preview %}narrow{% else %}detail-shell{% endif %} page-layout">
+  <div class="detail-container">
+  {% if private_preview %}<div class="notice">{% icon 'eye' 17 %} 站主预览 <a class="text-link" href="{{ edit_url }}">返回编辑 {% icon 'arrow-right' 15 %}</a></div>
+  {% else %}<a class="text-link back-link" href="{% if is_project %}{% url 'projects' %}{% else %}{% url 'articles' %}{% endif %}">{% icon 'arrow-left' 16 %} {% if is_project %}返回项目{% else %}返回文章{% endif %}</a>{% endif %}
+  <header class="detail-heading">
+    <div class="article-meta"><span class="kind-label">{% if is_project %}{{ entry.get_phase_display }}{% else %}{{ entry.get_kind_display }}{% endif %}</span>{% if entry.published_at %}<span class="meta-dot"></span><time datetime="{{ entry.published_at|date:'c' }}">{{ entry.published_at|date:'Y.m.d' }}</time>{% endif %}{% if not is_project %}<span class="meta-dot"></span><span>约 {{ entry.word_count }} 字</span><span class="meta-dot"></span><span>约 {{ entry.reading_minutes }} 分钟</span>{% if entry.published_at and entry.updated_at.date != entry.published_at.date %}<span class="meta-dot"></span><span>更新于 <time datetime="{{ entry.updated_at|date:'c' }}">{{ entry.updated_at|date:'Y.m.d' }}</time></span>{% endif %}{% endif %}</div>
+    <h1>{{ entry.title }}</h1>{% if entry.summary %}<p class="detail-summary">{{ entry.summary }}</p>{% endif %}
+    {% if is_project %}{% if entry.tag_list %}<ul class="tag-list" aria-label="技术栈">{% for tag in entry.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+    {% else %}{% include 'journal/article_tags.html' %}{% endif %}
+    {% if is_project %}
+    <div class="detail-actions">
+      {% if entry.repository_url %}<a class="button button-neutral" href="{{ entry.repository_url }}" rel="noopener noreferrer">{% icon 'github' 17 %} 源码</a>{% endif %}
+      {% if entry.demo_url %}<a class="button button-neutral" href="{{ entry.demo_url }}" rel="noopener noreferrer">{% icon 'external-link' 17 %} 查看演示</a>{% endif %}
+      {% if entry.attachment and entry.attachment_public %}<a class="button button-primary" href="{% url 'project_attachment' entry.pk %}">{% icon 'download' 17 %} 下载 ZIP</a>{% endif %}
+    </div>
+    {% endif %}
+  </header>
+  </div>
+  {% if not is_project and not private_preview %}
+  <div class="article-layout">
+    <aside class="article-toc-aside">
+      <nav class="article-toc" aria-label="文章目录" data-article-toc hidden><details open><summary>文章目录</summary><ol></ol></details></nav>
+    </aside>
+    <div class="article-main">
+      <div class="prose" data-article-body>{{ entry.body|markdown_html }}</div>
+      {% if prev_article or next_article %}
+      <nav class="article-pager" aria-label="文章导航">
+        {% if prev_article %}<a class="pager-card" href="{{ prev_article.get_absolute_url }}"><span class="pager-label">{% icon 'arrow-left' 14 %} 上一篇</span><strong>{{ prev_article.title }}</strong></a>{% else %}<span></span>{% endif %}
+        {% if next_article %}<a class="pager-card pager-next" href="{{ next_article.get_absolute_url }}"><span class="pager-label">下一篇 {% icon 'arrow-right' 14 %}</span><strong>{{ next_article.title }}</strong></a>{% endif %}
+      </nav>
+      {% endif %}
+      <section class="comments-section" id="comments" aria-labelledby="comments-heading">
+        <div class="section-heading">
+          <h2 id="comments-heading">评论交流 <span class="muted">({{ comment_count }})</span></h2>
+        </div>
+        {% for message in messages %}<div class="notice" role="status">{% icon 'check' 17 %} {{ message }}</div>{% endfor %}
+        {% if can_interact %}
+          {% if is_muted %}
+          <div class="form-errors">你的账号当前处于禁言状态，暂不可发表评论。</div>
+          {% else %}
+          <form class="stack-form comment-form" method="post" action="{% url 'article_comment_create' entry.pk %}" data-comment-form>
+            {% csrf_token %}
+            {{ comment_form.parent_id }}
+            <div class="reply-banner" data-reply-banner hidden>
+              <span>正在回复 <strong data-reply-target></strong></span>
+              <button type="button" class="text-link" data-reply-cancel>取消回复</button>
+            </div>
+            <div class="field">{{ comment_form.body }}</div>
+            <div class="editor-actions">
+              <button class="button button-primary" type="submit">{% icon 'send' 16 %} 发表评论</button>
+            </div>
+          </form>
+          {% endif %}
+        {% else %}
+        <div class="talk-login-cta readonly-gate">
+          <p class="muted">访客需使用 GitHub 登录后才能评论互动，未登录仅可阅读文章。</p>
+          {% if github_oauth_enabled %}
+          <a class="button button-primary" href="{% url 'github_login' %}?next={{ entry.get_absolute_url|urlencode }}#comments">{% icon 'github' 17 %} 使用 GitHub 登录评论</a>
+          {% else %}
+          <span class="status">站主暂未配置 GitHub OAuth 密钥</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="comment-list">
+          {% for comment in comments %}
+          <article class="comment-card" id="comment-{{ comment.pk }}">
+            <header class="comment-head">
+              <div class="talk-author">
+                {% if comment.author.is_superuser %}<img class="avatar avatar-xs" src="{% static 'owner-avatar.jpg' %}" alt="站主">{% elif comment.author.social_account.avatar_url %}<img class="avatar avatar-xs" src="{{ comment.author.social_account.avatar_url }}" alt="">{% else %}<span class="avatar avatar-xs avatar-fallback">{% icon 'notebook-pen' 14 %}</span>{% endif %}
+                <strong>{% if comment.author.social_account %}{{ comment.author.social_account.label }}{% elif comment.author.is_superuser %}站主{% else %}{{ comment.author.username }}{% endif %}</strong>
+                {% if comment.author.is_superuser %}<span class="owner-badge">站主</span>{% endif %}
+                <time class="muted" datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'Y.m.d H:i' }}</time>
+              </div>
+              <div class="comment-ops">
+                {% if can_interact and not is_muted %}
+                <button type="button" class="text-link" data-reply-to="{{ comment.pk }}" data-reply-author="{% if comment.author.social_account %}{{ comment.author.social_account.label }}{% elif comment.author.is_superuser %}站主{% else %}{{ comment.author.username }}{% endif %}">{% icon 'corner-down-right' 14 %} 回复</button>
+                {% endif %}
+                {% if request.user.pk == comment.author_id or is_owner %}
+                <form method="post" action="{% url 'article_comment_delete' comment.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ entry.get_absolute_url }}#comments">
+                  <button type="submit" class="text-link danger-link">删除</button>
+                </form>
+                {% endif %}
+              </div>
+            </header>
+            <p class="comment-body">{{ comment.body }}</p>
+            {% if comment.replies.all %}
+            <div class="comment-replies">
+              {% for reply in comment.replies.all %}
+              <div class="reply-item" id="comment-{{ reply.pk }}">
+                <div class="reply-head">
+                  {% if reply.author.is_superuser %}<img class="avatar avatar-xs" src="{% static 'owner-avatar.jpg' %}" alt="站主">{% elif reply.author.social_account.avatar_url %}<img class="avatar avatar-xs" src="{{ reply.author.social_account.avatar_url }}" alt="">{% endif %}
+                  <strong>{% if reply.author.social_account %}{{ reply.author.social_account.label }}{% elif reply.author.is_superuser %}站主{% else %}{{ reply.author.username }}{% endif %}</strong>
+                  {% if reply.author.is_superuser %}<span class="owner-badge">站主</span>{% endif %}
+                  <time class="muted" datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:'m.d H:i' }}</time>
+                  {% if request.user.pk == reply.author_id or is_owner %}
+                  <form method="post" action="{% url 'article_comment_delete' reply.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ entry.get_absolute_url }}#comments">
+                    <button type="submit" class="text-link danger-link">删除</button>
+                  </form>
+                  {% endif %}
+                </div>
+                <p class="reply-body">{{ reply.body }}</p>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </article>
+          {% empty %}
+          <p class="muted comment-empty">暂无评论，欢迎留下你的第一条想法。</p>
+          {% endfor %}
+        </div>
+      </section>
+      {% if related %}<section class="related-articles" aria-labelledby="related-heading"><h2 id="related-heading">相关文章</h2>
+        {% for entry in related %}{% include 'journal/article_row.html' %}{% endfor %}
+      </section>{% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="prose">{{ entry.body|markdown_html }}</div>
+  {% if related %}<section class="related-articles" aria-labelledby="related-heading"><h2 id="related-heading">相关文章</h2>
+    {% for entry in related %}{% include 'journal/article_row.html' %}{% endfor %}
+  </section>{% endif %}
+  {% endif %}
+</article>
+{% endblock %}

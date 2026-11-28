@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}标签 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <header class="page-heading"><p class="overline">{% icon 'book-open' 17 %} 文章集</p><h1>标签专题</h1></header>
+  {% include 'journal/browse_nav.html' %}
+  <ul class="topic-list reading-list" aria-label="公开标签">
+    {% for tag in page_obj %}<li><a href="{{ tag.get_absolute_url }}"><strong>{{ tag.name }}</strong><span>{{ tag.total }} 篇</span></a></li>
+    {% empty %}<li class="empty">暂无公开标签。</li>{% endfor %}
+  </ul>
+  {% include 'journal/pagination.html' %}
+</div>
+{% endblock %}

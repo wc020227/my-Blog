@@ -1,0 +1,9 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}版本预览 · 工作台{% endblock %}
+{% block desk_content %}
+<div class="desk-heading"><div><a class="text-link back-link" href="{% url 'article_history' revision.article_id %}">{% icon 'arrow-left' 16 %} 返回版本列表</a><h1>{{ revision.title }}</h1><p class="muted">{{ revision.created_at|date:'Y.m.d H:i:s' }} · {{ revision.get_kind_display }}{% if revision.tags_text %} · {{ revision.tags_text }}{% endif %}</p></div></div>
+{% if revision.summary %}<p class="detail-summary">{{ revision.summary }}</p>{% endif %}
+<div class="prose revision-body">{{ revision.body|markdown_html }}</div>
+<form method="post" class="editor-actions">{% csrf_token %}<p class="muted">恢复会更新当前文章的标题、摘要、分类、标签和正文，并保留恢复前的内容版本。当前发布设置继续生效。</p><button class="button button-primary" type="submit">{% icon 'history' 18 %} 恢复这个版本</button></form>
+{% endblock %}

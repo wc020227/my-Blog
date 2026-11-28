@@ -1,0 +1,6 @@
+<nav class="filters" aria-label="文章分类">
+  <a href="{% if request.resolver_match.url_name == 'home' %}{% url 'home' %}#latest{% else %}{% url 'articles' %}{% endif %}" {% if not kind %}aria-current="true"{% endif %}>全部</a>
+  {% for value, label in kinds %}
+  <a href="?kind={{ value }}{% if request.resolver_match.url_name == 'home' %}#latest{% endif %}" {% if kind == value %}aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static journal_ui %}
+{% block title %}杂谈广场 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout talks-layout">
+  <header class="page-heading">
+    <p class="overline">{% icon 'message-circle' 17 %} 社区交流</p>
+    <h1>杂谈与碎碎念</h1>
+    <p>技术感悟、生活日常、好歌分享或任何想聊的话题，访客需使用 GitHub 登录后参与发帖与互动。</p>
+  </header>
+
+  {% for message in messages %}
+  <div class="notice" role="status">{% icon 'check' 17 %} {{ message }}</div>
+  {% endfor %}
+
+  <nav class="filters" aria-label="话题筛选">
+    <a href="{% url 'talks' %}" {% if not topic %}aria-current="true"{% endif %}>全部</a>
+    {% for value, label in topics %}
+    <a href="?topic={{ value }}" {% if topic == value %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if can_interact %}
+    {% if is_muted %}
+    <div class="form-errors">你的账号当前处于禁言状态，暂不可发布或回复。</div>
+    {% else %}
+    <section class="talk-composer" aria-label="发表新杂谈">
+      <div class="talk-composer-head">
+        {% if is_owner %}<img class="avatar" src="{% static 'owner-avatar.jpg' %}" alt="站主">{% elif current_social and current_social.avatar_url %}<img class="avatar" src="{{ current_social.avatar_url }}" alt="">{% else %}<span class="avatar avatar-fallback">{% icon 'github' 18 %}</span>{% endif %}
+        <div>
+          <strong>{% if is_owner %}站主{% elif current_social %}{{ current_social.label }}{% else %}{{ request.user.username }}{% endif %}</strong>
+          <small class="muted">{% if is_owner %}站主身份发布{% else %}@{{ current_social.github_login|default:request.user.username }}{% endif %}</small>
+        </div>
+      </div>
+      <form class="stack-form" method="post" action="{% url 'talk_create' %}">
+        {% csrf_token %}
+        <div class="talk-form-row">
+          <div class="field">{{ post_form.topic.label_tag }}{{ post_form.topic }}</div>
+          <div class="field">{{ post_form.title.label_tag }}{{ post_form.title }}</div>
+        </div>
+        <div class="field">{{ post_form.body }}</div>
+        <div class="editor-actions">
+          <button class="button button-primary" type="submit">{% icon 'send' 16 %} 发布杂谈</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+  {% else %}
+  <section class="talk-login-cta readonly-gate">
+    <div>
+      <h2>仅限 GitHub 登录用户互动</h2>
+      <p class="muted">未登录访客仅可浏览内容；使用 GitHub 账号一键登录后即可发帖、点赞与回复。</p>
+    </div>
+    <div class="hero-actions">
+      {% if github_oauth_enabled %}
+      <a class="button button-primary" href="{% url 'github_login' %}?next={% url 'talks' %}">{% icon 'github' 17 %} 使用 GitHub 登录</a>
+      {% else %}
+      <span class="status">站主暂未配置 GitHub OAuth 密钥</span>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="talk-feed" aria-label="杂谈列表">
+    {% for post in page_obj %}
+    <article class="talk-card{% if post.is_pinned %} is-pinned{% endif %}" id="talk-{{ post.pk }}" data-reveal>
+      <header class="talk-card-head">
+        <div class="talk-author">
+          {% if post.author.is_superuser %}
+          <img class="avatar" src="{% static 'owner-avatar.jpg' %}" alt="站主">
+          {% elif post.author.social_account.avatar_url %}
+          <img class="avatar" src="{{ post.author.social_account.avatar_url }}" alt="">
+          {% else %}
+          <span class="avatar avatar-fallback">{% icon 'notebook-pen' 18 %}</span>
+          {% endif %}
+          <div>
+            <div class="talk-author-name">
+              {% if post.author.social_account.profile_url %}
+              <a href="{{ post.author.social_account.profile_url }}" target="_blank" rel="noopener noreferrer">{{ post.author.social_account.label }}</a>
+              {% elif post.author.is_superuser %}
+              <strong>站主</strong>
+              {% else %}
+              <strong>{{ post.author.username }}</strong>
+              {% endif %}
+              {% if post.author.is_superuser %}<span class="owner-badge">站主</span>{% endif %}
+              {% if post.is_pinned %}<span class="pin-badge">{% icon 'pin' 11 %} 置顶</span>{% endif %}
+            </div>
+            <div class="article-meta">
+              <span class="kind-label">{{ post.get_topic_display }}</span>
+              <span class="meta-dot"></span>
+              <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:'Y.m.d H:i' }}</time>
+            </div>
+          </div>
+        </div>
+        {% if request.user.pk == post.author_id or is_owner %}
+        <form method="post" action="{% url 'talk_delete' post.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="icon-button button-danger-outline" type="submit" title="删除" aria-label="删除这条杂谈">{% icon 'trash-2' 15 %}</button>
+        </form>
+        {% endif %}
+      </header>
+
+      {% if post.title %}<h2 class="talk-title">{{ post.title }}</h2>{% endif %}
+      <div class="prose talk-body">{{ post.body|markdown_html }}</div>
+
+      <footer class="talk-card-actions">
+        {% if can_interact %}
+        <form method="post" action="{% url 'talk_like' post.pk %}" data-like-form>
+          {% csrf_token %}
+          <button type="submit" class="like-button{% if post.pk in liked_ids %} is-liked{% endif %}">
+            {% icon 'heart' 15 %} <span data-like-count>{{ post.like_total }}</span>
+          </button>
+        </form>
+        {% else %}
+        <a class="like-button" href="{% url 'github_login' %}?next={{ request.get_full_path|urlencode }}" title="使用 GitHub 登录后点赞">
+          {% icon 'heart' 15 %} <span>{{ post.like_total }}</span>
+        </a>
+        {% endif %}
+        <span class="muted talk-reply-count">{% icon 'message-circle' 15 %} {{ post.replies.all|length }} 条回复</span>
+      </footer>
+
+      <div class="talk-replies">
+        {% for reply in post.replies.all %}
+        <div class="reply-item">
+          <div class="reply-head">
+            {% if reply.author.is_superuser %}<img class="avatar avatar-xs" src="{% static 'owner-avatar.jpg' %}" alt="站主">{% elif reply.author.social_account.avatar_url %}<img class="avatar avatar-xs" src="{{ reply.author.social_account.avatar_url }}" alt="">{% endif %}
+            <strong>{% if reply.author.social_account %}{{ reply.author.social_account.label }}{% elif reply.author.is_superuser %}站主{% else %}{{ reply.author.username }}{% endif %}</strong>
+            {% if reply.author.is_superuser %}<span class="owner-badge">站主</span>{% endif %}
+            <time class="muted" datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:'m.d H:i' }}</time>
+          </div>
+          <p class="reply-body">{{ reply.body }}</p>
+        </div>
+        {% endfor %}
+
+        {% if can_interact and not is_muted %}
+        <form class="talk-reply-form" method="post" action="{% url 'talk_reply' post.pk %}">
+          {% csrf_token %}
+          <label class="sr-only" for="reply-{{ post.pk }}">回复这条杂谈</label>
+          <input id="reply-{{ post.pk }}" type="text" name="body" maxlength="2000" placeholder="写下回复…" required>
+          <button class="button button-neutral" type="submit">回复</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <div class="empty">{% icon 'message-circle' 26 %}<p>这里还没有杂谈，来发第一条动态吧！</p></div>
+    {% endfor %}
+  </section>
+
+  {% include 'journal/pagination.html' %}
+</div>
+{% endblock %}

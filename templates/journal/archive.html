@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}归档 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <header class="page-heading"><p class="overline">{% icon 'book-open' 17 %} 文章集</p><h1>年月归档</h1></header>
+  {% include 'journal/browse_nav.html' %}
+  <ul class="archive-list reading-list" aria-label="按发布时间浏览">
+    {% for item in months %}<li><a href="{% url 'archive_month' item.month.year item.month.month %}">
+      <time datetime="{{ item.month|date:'Y-m' }}">{{ item.month|date:'Y 年 n 月' }}</time><span>{{ item.total }} 篇</span>{% icon 'chevron-right' 17 %}
+    </a></li>{% empty %}<li class="empty">暂无公开文章。</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

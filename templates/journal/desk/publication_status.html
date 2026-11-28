@@ -1,0 +1,2 @@
+{% if entry.is_scheduled %}<span class="status status-active" title="{{ entry.published_at|date:'Y-m-d H:i T' }}">待发布</span>
+{% else %}<span class="status status-{{ entry.status }}">{{ entry.get_status_display }}</span>{% endif %}

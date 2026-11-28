@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}文章 · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <div class="page-heading"><p class="overline">{% icon 'book-open' 17 %} 文章集</p><h1>文章与笔记</h1><p>记录学到的知识，以及值得写下的思考。</p></div>
+  {% include 'journal/browse_nav.html' %}
+  <section class="reading-list" aria-label="文章列表">
+    {% include 'journal/article_filters.html' %}
+    {% for entry in page_obj %}{% include 'journal/article_row.html' %}{% empty %}<div class="empty">{% icon 'book-open' 25 %}<p>这个分类还没有公开文章。</p></div>{% endfor %}
+    {% include 'journal/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

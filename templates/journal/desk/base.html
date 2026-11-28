@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load journal_ui static %}
+{% block body_class %}desk-body{% endblock %}
+{% block footer %}{% endblock %}
+{% block page_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_scripts %}{% if section == 'writing' or section == 'articles' %}<script src="{% static 'writing.js' %}" defer></script>{% endif %}{% endblock %}
+{% block main %}
+<div class="shell desk-layout">
+  <aside class="desk-sidebar" aria-label="工作台导航">
+    <p class="desk-label">{% icon 'panels-top-left' 17 %} 工作台</p>
+    <nav>
+      <a href="{% url 'desk' %}" {% if section == 'overview' %}aria-current="page"{% endif %}>{% icon 'layout-dashboard' 18 %} 概览</a>
+      <a href="{% url 'desk_entries' 'articles' %}" {% if section == 'articles' %}aria-current="page"{% endif %}>{% icon 'book-open' 18 %} 文章与笔记</a>
+      <a href="{% url 'desk_entries' 'music' %}" {% if section == 'music' %}aria-current="page"{% endif %}>{% icon 'music' 18 %} 音乐歌单</a>
+      <a href="{% url 'desk_talks' %}" {% if section == 'talks' %}aria-current="page"{% endif %}>{% icon 'message-circle' 18 %} 杂谈管理</a>
+      <a href="{% url 'desk_comments' %}" {% if section == 'comments' %}aria-current="page"{% endif %}>{% icon 'shield' 18 %} 评论审核</a>
+      <a href="{% url 'desk_users' %}" {% if section == 'users' %}aria-current="page"{% endif %}>{% icon 'users' 18 %} 社区用户</a>
+      <a href="{% url 'desk_entries' 'projects' %}" {% if section == 'projects' %}aria-current="page"{% endif %}>{% icon 'layers' 18 %} 项目管理</a>
+      <a href="{% url 'desk_entries' 'goals' %}" {% if section == 'goals' %}aria-current="page"{% endif %}>{% icon 'target' 18 %} 求职规划</a>
+      <a href="{% url 'edit_profile' %}" {% if section == 'profile' %}aria-current="page"{% endif %}>{% icon 'file-text' 18 %} 资料与简历</a>
+      <a href="{% url 'desk_entries' 'experience' %}" {% if section == 'experience' %}aria-current="page"{% endif %}>{% icon 'briefcase' 18 %} 经历管理</a>
+      <a href="{% url 'desk_entries' 'achievements' %}" {% if section == 'achievements' %}aria-current="page"{% endif %}>{% icon 'award' 18 %} 证书与比赛</a>
+      <a href="{% url 'writing_room' %}" {% if section == 'writing' %}aria-current="page"{% endif %}>{% icon 'sparkles' 18 %} AI 写作</a>
+    </nav>
+    <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">{% icon 'log-out' 18 %} 退出登录</button></form>
+  </aside>
+  <section class="desk-content">
+    {% for message in messages %}<div class="notice" role="status">{% icon 'check' 17 %} {{ message }}</div>{% endfor %}
+    {% block desk_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load journal_ui %}
+<article class="article-row" data-reveal>
+  <div class="article-mark {% if entry.kind == 'essay' %}topic-rose{% else %}topic-green{% endif %}">{% if entry.kind == 'essay' %}{% icon 'pen-line' 23 %}{% else %}{% icon 'book-open' 23 %}{% endif %}</div>
+  <div class="article-info">
+    <div class="article-meta">{% if entry.is_pinned %}<span class="pin-badge">{% icon 'pin' 12 %} 置顶</span><span class="meta-dot"></span>{% endif %}<span class="kind-label">{{ entry.get_kind_display }}</span><span class="meta-dot"></span><time datetime="{{ entry.published_at|date:'c' }}">{{ entry.published_at|date:'Y.m.d' }}</time><span class="meta-dot"></span><span class="reading-time">{% icon 'clock' 12 %} 约 {{ entry.reading_minutes }} 分钟</span></div>
+    <h3><a href="{{ entry.get_absolute_url }}">{{ entry.title }}</a></h3>
+    {% if entry.summary %}<p>{{ entry.summary }}</p>{% endif %}
+    {% include 'journal/article_tags.html' %}
+  </div>
+  <a class="row-arrow icon-button" href="{{ entry.get_absolute_url }}" aria-label="阅读{{ entry.title }}" title="阅读全文">{% icon 'arrow-up-right' 18 %}</a>
+</article>

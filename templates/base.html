@@ -1,0 +1,115 @@
+{% load static journal_ui %}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block description %}亦灿灿的小窝是一个记录学习笔记、实践项目、音乐歌单与社区杂谈的个人博客。{% endblock %}">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>{% block title %}亦灿灿的小窝 · 个人博客{% endblock %}</title>
+  {% block page_meta %}{% endblock %}
+  <link rel="alternate" type="application/rss+xml" title="亦灿灿的小窝 RSS" href="{% url 'feed' %}">
+  <link rel="icon" href="{% static 'mark.svg' %}" type="image/svg+xml">
+  <script src="{% static 'theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'site.css' %}">
+  <script src="{% static 'site.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="site-bg-layer" aria-hidden="true"></div>
+  {% with route=request.resolver_match.url_name %}
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img class="brand-whale" src="{% static 'owner-avatar.jpg' %}" alt="" width="36" height="36"><span>亦灿灿的小窝</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航" id="main-nav">
+        <a href="{% url 'home' %}" {% if route == 'home' %}aria-current="page"{% endif %}>首页</a>
+        <a href="{% url 'articles' %}" {% if route == 'articles' or route == 'article' %}aria-current="page"{% endif %}>文章</a>
+        <a href="{% url 'music' %}" {% if route == 'music' %}aria-current="page"{% endif %}>音乐</a>
+        <a href="{% url 'talks' %}" {% if route == 'talks' %}aria-current="page"{% endif %}>杂谈</a>
+        <a href="{% url 'archive' %}" {% if route == 'archive' or route == 'archive_month' or route == 'tags' or route == 'tag_articles' %}aria-current="page"{% endif %}>归档</a>
+        <a href="{% url 'projects' %}" {% if route == 'projects' or route == 'project' %}aria-current="page"{% endif %}>项目</a>
+        <a href="{% url 'achievements' %}" {% if route == 'achievements' %}aria-current="page"{% endif %}>成果</a>
+        <a href="{% url 'about' %}" {% if route == 'about' %}aria-current="page"{% endif %}>关于</a>
+      </nav>
+      <div class="header-actions">
+        <a class="search-trigger" href="{% url 'search' %}" title="搜索 (Ctrl K)" aria-label="搜索" data-search-open>{% icon 'search' 17 %}<span class="search-trigger-label">搜索</span><kbd class="kbd-hint" data-search-kbd>Ctrl K</kbd></a>
+        <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换深色模式" title="切换深色/浅色主题">
+          <span class="icon-moon" aria-hidden="true">{% icon 'moon' 19 %}</span>
+          <span class="icon-sun" aria-hidden="true">{% icon 'sun' 19 %}</span>
+        </button>
+        <div class="bg-control">
+          <button class="icon-button bg-toggle" type="button" data-bg-toggle aria-label="调整背景透明度" aria-expanded="false" aria-controls="bg-popover" title="鲸鱼娘背景透明度">{% icon 'sparkles' 18 %}</button>
+          <div class="bg-popover" id="bg-popover" data-bg-popover hidden>
+            <div class="bg-popover-head">
+              <label for="bg-opacity-range">鲸鱼娘背景透明度</label>
+              <strong data-bg-value>12%</strong>
+            </div>
+            <input id="bg-opacity-range" type="range" min="0" max="40" step="1" value="12" data-bg-range>
+            <div class="bg-popover-foot">
+              <span class="muted">调低更清爽，调高更清晰</span>
+              <button type="button" class="text-link" data-bg-reset>默认</button>
+            </div>
+          </div>
+        </div>
+        {% if current_social and not is_owner %}
+        <div class="user-chip" title="{{ current_social.label }}">
+          {% if current_social.avatar_url %}<img class="avatar avatar-xs" src="{{ current_social.avatar_url }}" alt="">{% endif %}
+          <span class="user-chip-name">{{ current_social.label }}</span>
+          <form method="post" action="{% url 'user_logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="icon-button user-chip-exit" title="退出 GitHub 登录" aria-label="退出登录">{% icon 'log-out' 15 %}</button></form>
+        </div>
+        {% elif not request.user.is_authenticated and github_oauth_enabled %}
+        <a class="button button-neutral github-login-btn" href="{% url 'github_login' %}?next={{ request.get_full_path|urlencode }}">{% icon 'github' 16 %}<span>登录</span></a>
+        {% endif %}
+        <a class="button button-desk desk-link{% if request.user.is_superuser %} is-owner{% endif %}" href="{% url 'desk' %}">{% icon 'panels-top-left' 16 %}<span>工作台</span>{% if request.user.is_superuser %}<span class="owner-dot" aria-hidden="true"></span>{% else %}{% icon 'arrow-up-right' 15 %}{% endif %}</a>
+        <button class="icon-button menu-toggle" type="button" title="菜单" aria-label="菜单" aria-controls="main-nav" aria-expanded="false" data-menu>{% icon 'menu' 22 %}</button>
+      </div>
+    </div>
+  </header>
+  {% endwith %}
+  {% block before_main %}{% endblock %}
+  <main id="main">{% block main %}{% endblock %}</main>
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{% url 'home' %}"><img class="brand-whale brand-whale-sm" src="{% static 'owner-avatar.jpg' %}" alt="" width="30" height="30"><span>亦灿灿的小窝</span></a>
+      </div>
+      <div class="footer-col">
+        <h3>内容浏览</h3>
+        <div class="footer-nav">
+          <a href="{% url 'articles' %}">文章与笔记</a>
+          <a href="{% url 'music' %}">音乐歌单</a>
+          <a href="{% url 'talks' %}">社区杂谈</a>
+          <a href="{% url 'projects' %}">个人项目</a>
+          <a href="{% url 'achievements' %}">证书与比赛</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>探索与订阅</h3>
+        <div class="footer-nav">
+          <a href="{% url 'archive' %}">年月归档</a>
+          <a href="{% url 'tags' %}">标签专题</a>
+          <a href="{% url 'about' %}">关于作者</a>
+          <a href="{% url 'feed' %}">RSS 订阅 {% icon 'arrow-up-right' 13 %}</a>
+          <a href="{% url 'desk' %}">站主工作台 {% icon 'arrow-up-right' 13 %}</a>
+        </div>
+      </div>
+    </div>
+    <div class="shell footer-bottom">
+      <span>© {% now 'Y' %} 亦灿灿的小窝</span>
+      <span>学习 · 实践 · 音乐 · 杂谈</span>
+    </div>
+  </footer>
+  {% endblock %}
+  <button type="button" class="back-to-top" data-back-to-top aria-label="回到顶部" title="回到顶部" hidden>{% icon 'arrow-up' 18 %}</button>
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-heading"><h2 id="search-title">搜索博客</h2><button type="button" class="icon-button" aria-label="关闭" title="关闭" data-search-close>{% icon 'x' 20 %}</button></div>
+    {% include 'journal/search_form.html' %}
+  </dialog>
+  <dialog class="lightbox-dialog" id="image-lightbox" aria-label="图片预览">
+    <button type="button" class="icon-button lightbox-close" aria-label="关闭预览" title="关闭预览" data-lightbox-close>{% icon 'x' 20 %}</button>
+    <figure class="lightbox-figure"><img alt=""><figcaption></figcaption></figure>
+  </dialog>
+</body>
+</html>

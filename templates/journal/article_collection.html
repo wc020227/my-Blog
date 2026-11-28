@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load journal_ui %}
+{% block title %}{{ heading }} · 亦灿灿的小窝{% endblock %}
+{% block main %}
+<div class="shell page-layout">
+  <header class="page-heading"><p class="overline">{% icon 'book-open' 17 %} {% if browse == 'tags' %}标签专题{% else %}年月归档{% endif %}</p><h1>{{ heading }}</h1><p>{{ page_obj.paginator.count }} 篇公开文章</p></header>
+  {% include 'journal/browse_nav.html' %}
+  <section class="reading-list" aria-label="文章列表">
+    {% for entry in page_obj %}{% include 'journal/article_row.html' %}{% endfor %}
+    {% include 'journal/pagination.html' %}
+  </section>
+</div>
+{% endblock %}

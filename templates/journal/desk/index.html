@@ -1,0 +1,34 @@
+{% extends 'journal/desk/base.html' %}
+{% load journal_ui %}
+{% block title %}工作台 · 亦灿灿的小窝{% endblock %}
+{% block desk_content %}
+<div class="desk-heading"><div><p class="overline">个人工作台</p><h1>概览</h1></div><a class="button button-primary" href="{% url 'new_entry' 'articles' %}">{% icon 'plus' 18 %} 新建文章</a></div>
+<div class="stat-grid">
+  <a href="{% url 'desk_entries' 'articles' %}"><span class="topic-icon topic-green">{% icon 'book-open' 19 %}</span><strong>{{ article_count }}</strong><span>文章与笔记</span></a>
+  <a href="{% url 'desk_entries' 'music' %}"><span class="topic-icon topic-blue">{% icon 'music' 19 %}</span><strong>{{ track_count }}</strong><span>音乐曲目</span></a>
+  <a href="{% url 'desk_talks' %}"><span class="topic-icon topic-rose">{% icon 'message-circle' 19 %}</span><strong>{{ talk_count }}</strong><span>杂谈话题</span></a>
+  <a href="{% url 'desk_comments' %}"><span class="topic-icon topic-gold">{% icon 'shield' 19 %}</span><strong>{{ comment_count }}</strong><span>文章评论</span></a>
+  <a href="{% url 'desk_users' %}"><span class="topic-icon topic-blue">{% icon 'users' 19 %}</span><strong>{{ user_count }}</strong><span>社区用户</span></a>
+  <a href="{% url 'desk_entries' 'projects' %}"><span class="topic-icon topic-gold">{% icon 'layers' 19 %}</span><strong>{{ project_count }}</strong><span>个人项目</span></a>
+  <a href="{% url 'desk_entries' 'goals' %}"><span class="topic-icon topic-rose">{% icon 'target' 19 %}</span><strong>{{ goal_count }}</strong><span>未完成目标</span></a>
+  <a href="{% url 'desk_entries' 'experience' %}"><span class="topic-icon topic-blue">{% icon 'briefcase' 19 %}</span><strong>{{ experience_count }}</strong><span>个人经历</span></a>
+  <a href="{% url 'desk_entries' 'achievements' %}"><span class="topic-icon topic-gold">{% icon 'award' 19 %}</span><strong>{{ achievement_count }}</strong><span>证书与比赛</span></a>
+</div>
+<div class="dashboard-layout">
+  <section class="dashboard-section">
+    <div class="section-heading"><h2>最近编辑</h2><a class="text-link" href="{% url 'desk_entries' 'articles' %}">全部文章 {% icon 'arrow-right' 15 %}</a></div>
+    <div class="management-list">
+      {% for entry in recent %}
+      <a href="{% url 'edit_entry' 'articles' entry.pk %}"><span>{{ entry.title }}<small>{{ entry.updated_at|date:'Y.m.d H:i' }}</small></span>{% include 'journal/desk/publication_status.html' %}</a>
+      {% empty %}<div class="empty"><p>还没有笔记或文章。</p><a class="text-link" href="{% url 'new_entry' 'articles' %}">记录第一篇 {% icon 'arrow-right' 15 %}</a></div>{% endfor %}
+    </div>
+  </section>
+  <section class="dashboard-section">
+    <div class="section-heading"><h2>求职规划</h2><a class="icon-button" href="{% url 'new_entry' 'goals' %}" aria-label="新建目标" title="新建目标">{% icon 'plus' 18 %}</a></div>
+    <div class="management-list">
+      {% for entry in goals %}<a href="{% url 'edit_entry' 'goals' entry.pk %}"><span>{{ entry.title }}{% if entry.next_action %}<small>{{ entry.next_action }}</small>{% endif %}</span><span class="status status-{{ entry.state }}">{{ entry.get_state_display }}</span></a>
+      {% empty %}<div class="empty"><p>暂无未完成目标。</p><a class="text-link" href="{% url 'new_entry' 'goals' %}">添加目标 {% icon 'arrow-right' 15 %}</a></div>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

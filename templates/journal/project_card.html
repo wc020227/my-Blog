@@ -1,0 +1,14 @@
+{% load journal_ui %}
+<article class="project-card" data-reveal>
+  <div class="project-card-top"><span class="article-mark topic-gold">{% icon 'layers' 23 %}</span><span class="status status-{{ entry.phase }}">{{ entry.get_phase_display }}</span></div>
+  <h3><a href="{{ entry.get_absolute_url }}">{{ entry.title }} {% icon 'arrow-up-right' 16 %}</a></h3>
+  {% if entry.summary %}<p>{{ entry.summary }}</p>{% endif %}
+  {% if entry.tag_list %}<ul class="tag-list" aria-label="技术栈">{% for tag in entry.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>{% endif %}
+  {% if entry.repository_url or entry.demo_url or entry.attachment and entry.attachment_public %}
+  <div class="project-card-meta">
+    {% if entry.repository_url %}<span>{% icon 'github' 13 %} 源码</span>{% endif %}
+    {% if entry.demo_url %}<span>{% icon 'external-link' 13 %} 演示</span>{% endif %}
+    {% if entry.attachment and entry.attachment_public %}<span>{% icon 'download' 13 %} 附件</span>{% endif %}
+  </div>
+  {% endif %}
+</article>
